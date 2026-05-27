@@ -153,11 +153,11 @@ classDiagram
 ## Пример результата
 
 ```text
-Создан заказ: 1
-Сумма заказа: 2400.00
-Статус заказа: CREATED
-Список заказов из базы:
-Заказ №1, сумма: 2400.00, статус: CREATED
+Order created: 1
+Total price: 2400.00
+Status: CREATED
+Orders from database:
+Order #1, total: 2400.00, status: CREATED
 ```
 
 ## Вывод
