@@ -1,66 +1,167 @@
-\# Лабораторная работа № 3
+# Лабораторная работа 4
 
+## Тема
 
+Технологии работы с базами данных. JPA. Spring Data.
 
-\## Цель работы
+## Описание
 
+В лабораторной работе выполнен переход с Spring JDBC на JPA, Hibernate и Spring Data.
 
+Приложение работает с базой данных H2. Для подключения используется HikariCP. Таблицы создаются автоматически на основе JPA-сущностей.
 
-Цель работы — добавить в приложение сохранение данных в базу данных H2 и выполнить SQL-запрос через JDBC-инструменты Spring.
+В проекте реализованы сущности для зоомагазина:
 
+- категории;
+- товары;
+- покупатели;
+- заказы;
+- состав заказа.
 
+Также добавлены репозитории Spring Data JPA и сервис для создания заказа.
 
-\## Что было сделано
+## Структура проекта
 
+```text
+ru.bsuedu.cad.lab
+├── app
+│   ├── App.java
+│   └── AppConfig.java
+├── entity
+│   ├── Category.java
+│   ├── Product.java
+│   ├── Customer.java
+│   ├── Order.java
+│   └── OrderDetail.java
+├── repository
+│   ├── CategoryRepository.java
+│   ├── ProductRepository.java
+│   ├── CustomerRepository.java
+│   ├── OrderRepository.java
+│   └── OrderDetailRepository.java
+└── service
+    └── OrderService.java
+```
 
+## Использованные технологии
 
-В проект была подключена встроенная база данных H2. Для создания таблиц добавлен SQL-скрипт `schema.sql`. При запуске приложения Spring создает таблицы `CATEGORIES` и `PRODUCTS`.
+```text
+Java 17
+Gradle
+Spring Context
+Spring Data JPA
+Hibernate
+H2 Database
+HikariCP
+```
 
+## UML-диаграмма классов
 
+```mermaid
+classDiagram
+    Category "1" --> "*" Product
+    Customer "1" --> "*" Order
+    Order "1" --> "*" OrderDetail
+    Product "1" --> "*" OrderDetail
 
-Данные о товарах берутся из файла `products.csv`, данные о категориях добавлены через `ConcreteCategoryProvider`. Новый класс `DataBaseRenderer` сохраняет категории и товары в базу данных. Затем класс `CategoryRequest` выполняет SQL-запрос и выводит в консоль категории, где количество товаров больше одного.
+    OrderService --> OrderRepository
+    OrderService --> CustomerRepository
+    OrderService --> ProductRepository
 
+    CategoryRepository --> Category
+    ProductRepository --> Product
+    CustomerRepository --> Customer
+    OrderRepository --> Order
+    OrderDetailRepository --> OrderDetail
 
+    class Category {
+        Integer categoryId
+        String name
+        String description
+    }
 
-\## Основные классы
+    class Product {
+        Integer productId
+        String name
+        String description
+        BigDecimal price
+        Integer stockQuantity
+        String imageUrl
+        LocalDateTime createdAt
+        LocalDateTime updatedAt
+    }
 
+    class Customer {
+        Integer customerId
+        String name
+        String email
+        String phone
+        String address
+    }
 
+    class Order {
+        Integer orderId
+        LocalDateTime orderDate
+        BigDecimal totalPrice
+        String status
+        String shippingAddress
+    }
 
-\- `Product` — модель товара.
+    class OrderDetail {
+        Integer orderDetailId
+        Integer quantity
+        BigDecimal price
+    }
 
-\- `Category` — модель категории.
+    class OrderService {
+        createOrder()
+        findAllOrders()
+    }
 
-\- `ProductProvider` — интерфейс для получения товаров.
+    class CategoryRepository
+    class ProductRepository
+    class CustomerRepository
+    class OrderRepository
+    class OrderDetailRepository
+```
 
-\- `CategoryProvider` — интерфейс для получения категорий.
+## Работа приложения
 
-\- `ConcreteProductProvider` — получает товары из CSV-файла.
+При запуске приложение:
 
-\- `ConcreteCategoryProvider` — предоставляет список категорий.
+1. создает тестовую категорию;
+2. создает товар;
+3. создает покупателя;
+4. оформляет заказ;
+5. сохраняет заказ в базе данных;
+6. выводит созданный заказ в консоль.
 
-\- `DataBaseRenderer` — сохраняет данные в базу H2.
+Создание заказа выполняется в сервисе `OrderService` в рамках транзакции.
 
-\- `CategoryRequest` — выполняет SQL-запрос к базе.
+## Запуск
 
-\- `AppConfig` — настраивает Spring, H2 и `JdbcTemplate`.
+```bash
+./gradlew run
+```
 
+Для Windows:
 
+```bash
+.\gradlew.bat run
+```
 
-\## SQL-запрос
+## Пример результата
 
+```text
+Создан заказ: 1
+Сумма заказа: 2400.00
+Статус заказа: CREATED
+Список заказов из базы:
+Заказ №1, сумма: 2400.00, статус: CREATED
+```
 
+## Вывод
 
-```sql
-
-SELECT c.name, COUNT(p.product\_id) AS total
-
-FROM CATEGORIES c
-
-JOIN PRODUCTS p
-
-ON c.category\_id = p.category\_id
-
-GROUP BY c.category\_id, c.name
-
-HAVING COUNT(p.product\_id) > 1;
-
+В ходе работы приложение было переведено на JPA и Spring Data.  
+Была реализована слоистая структура проекта, добавлены JPA-сущности, репозитории и сервис для создания заказа.  
+Работа с базой данных выполняется через Hibernate, схема создается автоматически.
